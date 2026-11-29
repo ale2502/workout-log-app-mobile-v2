@@ -14,6 +14,7 @@ import { SetNotesModal } from '@/components/workout/SetNotesModal';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Radius, Spacing, rirLabel } from '@/constants/theme';
 import { useCurrentMesocycle } from '@/hooks/useCurrentMesocycle';
+import { usePreviousSession } from '@/hooks/usePreviousSession';
 import { useSetNotes } from '@/hooks/useSetNotes';
 import { getExercises } from '@/lib/api/exercises';
 import {
@@ -410,6 +411,11 @@ export default function LogSetScreen() {
   const nextSetNumber = setsForSelectedVariant.length + 1;
   const editingSetNumber =
     sets.find((set) => set.id === selectedSetId)?.setNumber ?? null;
+  // Last time on this machine, shown beside today's sets.
+  const previousSession = usePreviousSession(
+    Number(workoutId),
+    selectedExerciseVariantId,
+  );
 
   const backButton = (
     <IconButton accessibilityLabel="Go back" onPress={() => router.back()}>
@@ -584,6 +590,7 @@ export default function LogSetScreen() {
 
         <SavedSetsTable
           sets={setsForSelectedVariant}
+          previousSession={previousSession}
           onLongPressSet={handleLongPressSet}
           onPressSet={handlePressSet}
           selectedSetId={selectedSetId}

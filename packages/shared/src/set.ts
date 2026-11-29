@@ -1,6 +1,5 @@
 import { z } from 'zod';
-
-const positiveInt = z.number().int().positive();
+import { positiveInt } from './fields';
 
 // Request body for POST /sets and PATCH /sets/:id. PATCH overwrites every
 // column, so both routes take the whole set, not a diff. `load`, `rir` and

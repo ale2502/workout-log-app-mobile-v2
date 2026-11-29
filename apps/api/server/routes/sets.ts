@@ -1,5 +1,7 @@
 import { Router } from 'express';
+import { SetDataSchema } from 'workout-log-shared';
 import * as db from '../db/sets';
+import { validateBody } from '../middleware/validate-body';
 
 const router = Router();
 
@@ -33,23 +35,9 @@ router.get('/', async (req, res) => {
   }
 });
 
-router.post('/', async (req, res) => {
+router.post('/', validateBody(SetDataSchema), async (req, res) => {
   try {
     const newSet = req.body;
-
-    if (
-      newSet.workoutId === undefined ||
-      newSet.exerciseId === undefined ||
-      newSet.exerciseVariantId === undefined ||
-      newSet.setNumber === undefined ||
-      newSet.reps === undefined
-    ) {
-      res.status(400).json({
-        error:
-          'workoutId, exerciseId, exerciseVariantId, setNumber and reps are required',
-      });
-      return;
-    }
 
     const set = await db.addSet(newSet);
     console.log(set);
@@ -60,7 +48,7 @@ router.post('/', async (req, res) => {
   }
 });
 
-router.patch('/:id', async (req, res) => {
+router.patch('/:id', validateBody(SetDataSchema), async (req, res) => {
   try {
     const id = Number(req.params.id);
 

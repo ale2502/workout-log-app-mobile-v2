@@ -57,12 +57,16 @@ export async function request<T>(
   return (text === '' ? undefined : JSON.parse(text)) as T;
 }
 
-// 400/404/409 send { error: 'message' } as JSON, but 500s send plain text,
-// so only trust the body when it has the shape we expect.
+// 400/404/409 send { error: 'message' } (older routes) or
+// { error: { code, message, issues } } (validated routes) as JSON, but 500s
+// send plain text, so only trust the body when it has a shape we expect.
 async function readServerMessage(response: Response): Promise<string | null> {
   try {
     const data = await response.json();
-    return typeof data?.error === 'string' ? data.error : null;
+    if (typeof data?.error === 'string') {
+      return data.error;
+    }
+    return typeof data?.error?.message === 'string' ? data.error.message : null;
   } catch {
     return null;
   }

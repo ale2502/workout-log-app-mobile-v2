@@ -1,11 +1,13 @@
 import { Router } from 'express';
+import { NewWorkoutSchema } from 'workout-log-shared';
 import * as db from '../db/workouts';
 import * as setDb from '../db/sets';
+import { validateBody } from '../middleware/validate-body';
 
 const router = Router();
 
 // Create new workout
-router.post('/', async (req, res) => {
+router.post('/', validateBody(NewWorkoutSchema), async (req, res) => {
   try {
     const workout = await db.addWorkout(req.body);
     res.status(201).json(workout);

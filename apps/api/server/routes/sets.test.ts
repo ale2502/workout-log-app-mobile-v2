@@ -186,3 +186,117 @@ describe('PATCH /sets/:id', () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe('GET /sets/previous', () => {
+  // Inserts a finished session: one workout with these sets on one machine.
+  async function addSession(
+    performedOn: string,
+    variantId: number,
+    sets: Array<{ reps: number; load: number | null; rir: number | null }>,
+  ) {
+    const [{ id: workoutId }] = await connection('workouts')
+      .insert({ gym_id: await gymId(), performed_on: performedOn })
+      .returning('id');
+    for (const [index, set] of sets.entries()) {
+      await connection('sets').insert({
+        workout_id: workoutId,
+        exercise_id: validSet.exerciseId,
+        exercise_variant_id: variantId,
+        set_number: index + 1,
+        reps: set.reps,
+        load: set.load,
+        rir: set.rir,
+      });
+    }
+    return workoutId as number;
+  }
+
+  async function gymId() {
+    return (await connection('gyms').first()).id as number;
+  }
+
+  const variantId = () => validSet.exerciseVariantId as number;
+  const currentWorkoutId = () => validSet.workoutId as number;
+
+  it('returns null when the machine has no earlier session', async () => {
+    const res = await request(app)
+      .get('/sets/previous')
+      .query({ exerciseVariantId: variantId(), workoutId: currentWorkoutId() });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toBeNull();
+  });
+
+  it('returns the sets of the latest earlier session, by set number', async () => {
+    // The fixture workout from beforeEach has the lowest id, so the "current"
+    // workout is a newer one made last.
+    const older = await addSession('2026-11-20', variantId(), [
+      { reps: 10, load: 70, rir: 3 },
+    ]);
+    const latest = await addSession('2026-11-26', variantId(), [
+      { reps: 8, load: 77.5, rir: 3 },
+      { reps: 7, load: 77.5, rir: 1 },
+      { reps: 6, load: null, rir: null },
+    ]);
+    const [{ id: current }] = await connection('workouts')
+      .insert({ gym_id: await gymId() })
+      .returning('id');
+
+    const res = await request(app)
+      .get('/sets/previous')
+      .query({ exerciseVariantId: variantId(), workoutId: current });
+
+    expect(res.status).toBe(200);
+    expect(res.body.workoutId).toBe(latest);
+    expect(res.body.workoutId).not.toBe(older);
+    expect(res.body.performedOn).toContain('2026-11-26');
+    expect(res.body.sets).toEqual([
+      { setNumber: 1, reps: 8, load: 77.5, rir: 3 },
+      { setNumber: 2, reps: 7, load: 77.5, rir: 1 },
+      { setNumber: 3, reps: 6, load: null, rir: null },
+    ]);
+  });
+
+  it('ignores sets on other machines', async () => {
+    const [{ id: otherVariant }] = await connection('exercise_variants')
+      .insert({
+        exercise_id: validSet.exerciseId,
+        gym_id: await gymId(),
+        label: 'Other bench',
+      })
+      .returning('id');
+    await addSession('2026-11-26', otherVariant, [{ reps: 5, load: 100, rir: 0 }]);
+    const [{ id: current }] = await connection('workouts')
+      .insert({ gym_id: await gymId() })
+      .returning('id');
+
+    const res = await request(app)
+      .get('/sets/previous')
+      .query({ exerciseVariantId: variantId(), workoutId: current });
+
+    expect(res.body).toBeNull();
+  });
+
+  it('ignores the current workout and later ones', async () => {
+    await addSession('2026-12-05', variantId(), [{ reps: 9, load: 80, rir: 2 }]);
+
+    const res = await request(app)
+      .get('/sets/previous')
+      .query({ exerciseVariantId: variantId(), workoutId: currentWorkoutId() });
+
+    expect(res.body).toBeNull();
+  });
+
+  it.each([
+    [{}],
+    [{ exerciseVariantId: 1 }],
+    [{ workoutId: 1 }],
+    [{ exerciseVariantId: 'abc', workoutId: 1 }],
+    [{ exerciseVariantId: 1, workoutId: 0 }],
+    [{ exerciseVariantId: 1.5, workoutId: 1 }],
+  ])('answers 400 for query %j', async (query) => {
+    const res = await request(app).get('/sets/previous').query(query);
+
+    expect(res.status).toBe(400);
+  });
+});

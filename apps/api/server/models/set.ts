@@ -29,3 +29,18 @@ export interface SetDisplay {
   rir: number | null;
   note: string | null;
 }
+
+// One set from an earlier session, as shown in the "last time" column.
+export interface PreviousSet {
+  setNumber: number;
+  reps: number;
+  load: number | null;
+  rir: number | null;
+}
+
+// The latest earlier session on one machine.
+export interface PreviousSession {
+  workoutId: number;
+  performedOn: string;
+  sets: PreviousSet[];
+}

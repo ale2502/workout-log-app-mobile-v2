@@ -35,6 +35,33 @@ router.get('/', async (req, res) => {
   }
 });
 
+// The latest earlier session on one machine, for the "last time" column.
+// Always 200: "no earlier session" is a normal state, so the body is null.
+router.get('/previous', async (req, res) => {
+  try {
+    const exerciseVariantId = Number(req.query.exerciseVariantId);
+    const workoutId = Number(req.query.workoutId);
+
+    if (
+      !Number.isInteger(exerciseVariantId) ||
+      exerciseVariantId <= 0 ||
+      !Number.isInteger(workoutId) ||
+      workoutId <= 0
+    ) {
+      res
+        .status(400)
+        .json({ error: 'exerciseVariantId and workoutId must be positive numbers' });
+      return;
+    }
+
+    const session = await db.getPreviousSession(exerciseVariantId, workoutId);
+    res.json(session);
+  } catch (error) {
+    console.error(error);
+    res.status(500).send('Something went wrong');
+  }
+});
+
 router.post('/', validateBody(SetDataSchema), async (req, res) => {
   try {
     const newSet = req.body;

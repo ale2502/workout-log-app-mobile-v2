@@ -1,5 +1,10 @@
 import db from './connection.ts';
-import { Set, SetDisplay, SetData } from '../models/set.ts';
+import {
+  PreviousSession,
+  Set,
+  SetDisplay,
+  SetData,
+} from '../models/set.ts';
 
 const columnsSetDisplay = [
   'sets.id as id',
@@ -150,4 +155,47 @@ export async function deleteSetsByWorkoutAndVariant(
     .where('exercise_variant_id', exerciseVariantId)
     .delete();
   return deletedCount;
+}
+
+// The most recent session before `beforeWorkoutId` that has sets on this machine.
+// "Before" means a lower workout id (workouts are numbered in creation order), so
+// opening an old workout shows the session that preceded it, not the latest overall.
+// Returns null when the machine has no earlier session.
+export async function getPreviousSession(
+  exerciseVariantId: number,
+  beforeWorkoutId: number,
+): Promise<PreviousSession | null> {
+  const latest = await db('sets')
+    .where('exercise_variant_id', exerciseVariantId)
+    .where('workout_id', '<', beforeWorkoutId)
+    .max({ workoutId: 'workout_id' })
+    .first();
+
+  if (!latest || latest.workoutId === null) {
+    return null;
+  }
+
+  const rows = await db('sets')
+    .join('workouts', 'sets.workout_id', 'workouts.id')
+    .where('sets.workout_id', latest.workoutId)
+    .where('sets.exercise_variant_id', exerciseVariantId)
+    .orderBy('set_number', 'asc')
+    .select(
+      'workouts.performed_on as performedOn',
+      'set_number as setNumber',
+      'reps',
+      'load',
+      'rir',
+    );
+
+  return {
+    workoutId: latest.workoutId,
+    performedOn: rows[0].performedOn,
+    sets: rows.map((row) => ({
+      setNumber: row.setNumber,
+      reps: row.reps,
+      load: row.load,
+      rir: row.rir,
+    })),
+  };
 }

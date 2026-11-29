@@ -1,5 +1,7 @@
 import { Router } from 'express';
+import { ExerciseDataSchema } from 'workout-log-shared';
 import * as db from '../db/exercises';
+import { validateBody } from '../middleware/validate-body';
 
 const router = Router();
 
@@ -24,23 +26,9 @@ router.get('/muscle-groups', async (req, res) => {
 });
 
 // POST - Create new exercise
-router.post('/', async (req, res) => {
+router.post('/', validateBody(ExerciseDataSchema), async (req, res) => {
   try {
-    const newExercise = req.body;
-
-    if (
-      typeof newExercise.name !== 'string' ||
-      typeof newExercise.muscleGroup !== 'string' ||
-      newExercise.name.trim() === '' ||
-      newExercise.muscleGroup.trim() === ''
-    ) {
-      res.status(400).json({
-        error: 'name and muscleGroup are required',
-      });
-      return;
-    }
-
-    const exercise = await db.addNewExercise(newExercise);
+    const exercise = await db.addNewExercise(req.body);
     res.status(201).json(exercise);
   } catch (error) {
     console.error(error);

@@ -1,6 +1,7 @@
 import { request } from './client';
 // The API model is called `Set`, which would hide JavaScript's built-in Set.
 import type {
+  PreviousSession,
   Set as SetRecord,
   SetData,
   SetDisplay,
@@ -15,6 +16,20 @@ type SetFilter = {
 export function getSets({ workoutId, exerciseId }: SetFilter) {
   return request<SetDisplay[]>(
     `/sets?workoutId=${workoutId}&exerciseId=${exerciseId}`,
+  );
+}
+
+// The latest earlier session on one machine, or null when it has none.
+// "Earlier" means a workout created before `workoutId`.
+export function getPreviousSession({
+  exerciseVariantId,
+  workoutId,
+}: {
+  exerciseVariantId: number;
+  workoutId: number;
+}) {
+  return request<PreviousSession | null>(
+    `/sets/previous?exerciseVariantId=${exerciseVariantId}&workoutId=${workoutId}`,
   );
 }
 

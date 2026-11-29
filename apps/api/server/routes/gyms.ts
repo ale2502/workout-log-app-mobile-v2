@@ -1,6 +1,8 @@
 import { Router } from 'express';
+import { GymDataSchema } from 'workout-log-shared';
 import * as db from '../db/gyms.ts';
 import * as exerciseVariantDb from '../db/exercise-variants.ts';
+import { validateBody } from '../middleware/validate-body.ts';
 
 const router = Router();
 
@@ -18,16 +20,9 @@ router.get('/', async (req, res) => {
   }
 });
 
-router.post('/', async (req, res) => {
+router.post('/', validateBody(GymDataSchema), async (req, res) => {
   try {
-    const name = req.body.name;
-
-    if (typeof name !== 'string' || name.trim() === '') {
-      res.status(400).json({ error: 'name is required' });
-      return;
-    }
-
-    const gym = await db.addGym({ name });
+    const gym = await db.addGym({ name: req.body.name });
     res.status(201).json(gym);
   } catch (error) {
     if (isUniqueConstraintError(error)) {
@@ -40,22 +35,16 @@ router.post('/', async (req, res) => {
   }
 });
 
-router.patch('/:id', async (req, res) => {
+router.patch('/:id', validateBody(GymDataSchema), async (req, res) => {
   try {
     const id = Number(req.params.id);
-    const name = req.body.name;
 
     if (Number.isNaN(id)) {
       res.status(400).json({ error: 'gym id must be a number' });
       return;
     }
 
-    if (typeof name !== 'string' || name.trim() === '') {
-      res.status(400).json({ error: 'name is required' });
-      return;
-    }
-
-    const gym = await db.updateGymById(id, { name });
+    const gym = await db.updateGymById(id, { name: req.body.name });
 
     if (!gym) {
       res.status(404).json({ error: 'Gym not found' });

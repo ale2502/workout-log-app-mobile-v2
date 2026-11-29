@@ -18,7 +18,8 @@
         "express": "^5.1.0",
         "knex": "^3.2.9",
         "sqlite3": "^6.0.1",
-        "workout-log-shared": "*"
+        "workout-log-shared": "*",
+        "zod": "^3.25.76"
     },
     "devDependencies": {
         "@types/cors": "^2.8.19",

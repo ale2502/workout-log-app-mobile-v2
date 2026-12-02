@@ -5,7 +5,7 @@
 export const seed = async function (knex) {
   // Deletes ALL existing entries
   await knex('exercise_variants').insert([
-    { id: 1, exercise_id: 1, gym_id: 1, label: 'Default machine' },
+    { id: 1, exercise_id: 1, gym_id: 1, label: 'Default variant' },
   ]);
   await knex('sets').insert([
     {

@@ -8,6 +8,7 @@ import { toLocalDateString } from 'workout-log-shared';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { Screen } from '@/components/ui/Screen';
 import { MesocycleCard } from '@/components/workout/MesocycleCard';
 import { StartMesocycleModal } from '@/components/workout/StartMesocycleModal';
@@ -40,54 +41,6 @@ function formatDateLabel(date: Date) {
   const weekday = date.toLocaleDateString('en-NZ', { weekday: 'long' });
   const month = date.toLocaleDateString('en-NZ', { month: 'short' });
   return `${weekday} ${date.getDate()} ${month}`;
-}
-
-type ConfirmModalProps = {
-  visible: boolean;
-  title: string;
-  message: string;
-  keepTitle: string;
-  confirmTitle: string;
-  onKeep: () => void;
-  onConfirm: () => void;
-};
-
-// Same structure as the delete-workout modal below: a bordered card with two actions.
-function ConfirmModal({
-  visible,
-  title,
-  message,
-  keepTitle,
-  confirmTitle,
-  onKeep,
-  onConfirm,
-}: ConfirmModalProps) {
-  return (
-    <Modal transparent visible={visible} animationType="fade">
-      <View style={styles.modalBackdrop}>
-        <Card bordered style={styles.modalCard}>
-          <AppText variant="cell">{title}</AppText>
-          <AppText variant="caption" color="mutedText">
-            {message}
-          </AppText>
-
-          <View style={styles.modalActions}>
-            <View style={styles.modalAction}>
-              <Button title={keepTitle} variant="secondary" size="md" onPress={onKeep} />
-            </View>
-            <View style={styles.modalAction}>
-              <Button
-                title={confirmTitle}
-                variant="destructive"
-                size="md"
-                onPress={onConfirm}
-              />
-            </View>
-          </View>
-        </Card>
-      </View>
-    </Modal>
-  );
 }
 
 export default function HomeScreen() {

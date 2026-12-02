@@ -91,6 +91,7 @@ export default function ManageGymsScreen() {
   const [isDefaultGymTooltipVisible, setIsDefaultGymTooltipVisible] =
     useState(false);
   const [isVariantTooltipVisible, setIsVariantTooltipVisible] = useState(false);
+  const [isManageTooltipVisible, setIsManageTooltipVisible] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const selectedGym = gyms.find((gym) => gym.id === selectedGymId);
@@ -642,7 +643,39 @@ export default function ManageGymsScreen() {
 
         <Card style={styles.card}>
           <View style={styles.gymControlGroup}>
-            <AppText variant="body">Manage variants</AppText>
+            <View style={styles.sectionTitleRow}>
+              <AppText variant="body">Manage variants</AppText>
+              <Pressable
+                style={styles.helpButton}
+                onPress={() =>
+                  setIsManageTooltipVisible((currentValue) => !currentValue)
+                }
+              >
+                <AppText
+                  variant="caption"
+                  color="mutedText"
+                  style={styles.helpButtonText}
+                >
+                  ?
+                </AppText>
+              </Pressable>
+            </View>
+
+            {isManageTooltipVisible && (
+              <View style={styles.helpBubble}>
+                <AppText
+                  variant="caption"
+                  color="mutedText"
+                  style={styles.helpBubbleText}
+                >
+                  When you log an exercise that has no variants at this gym,
+                  a &ldquo;Default variant&rdquo; is created for it. Keep it as it is for
+                  exercises with only one way to do them, like a conventional
+                  deadlift.
+                </AppText>
+              </View>
+            )}
+
             <AppText variant="caption" color="mutedText">
               {selectedGym?.name ?? 'No gym selected'}
             </AppText>

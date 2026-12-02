@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { Card } from '@/components/ui/Card';
+import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { IconButton } from '@/components/ui/IconButton';
 import { Screen } from '@/components/ui/Screen';
 import { Colors, Radius, Spacing } from '@/constants/theme';
@@ -12,6 +13,7 @@ import { ApiError } from '@/lib/api/client';
 import { getExercises } from '@/lib/api/exercises';
 import {
   createExerciseVariant,
+  deleteExerciseVariant,
   updateExerciseVariant,
 } from '@/lib/api/exerciseVariants';
 import {
@@ -78,6 +80,9 @@ export default function ManageGymsScreen() {
   >(null);
   const [editingVariantId, setEditingVariantId] = useState<number | null>(null);
   const [editingVariantLabel, setEditingVariantLabel] = useState('');
+  // The variant the confirm modal is asking about; null while the modal is closed.
+  const [variantToDelete, setVariantToDelete] =
+    useState<ExerciseVariantDisplay | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isGymDropdownOpen, setIsGymDropdownOpen] = useState(false);
   const [isExerciseDropdownOpen, setIsExerciseDropdownOpen] = useState(false);
@@ -325,6 +330,27 @@ export default function ManageGymsScreen() {
       setError(
         getRequestErrorMessage(caughtError, 'Could not update variant'),
       );
+    }
+  }
+
+  async function handleDeleteVariant() {
+    if (variantToDelete === null) {
+      return;
+    }
+
+    try {
+      await deleteExerciseVariant(variantToDelete.id);
+      setVariants((currentVariants) =>
+        currentVariants.filter((variant) => variant.id !== variantToDelete.id),
+      );
+      handleCancelEditVariant();
+      setError(null);
+    } catch (caughtError) {
+      setError(
+        getRequestErrorMessage(caughtError, 'Could not delete variant'),
+      );
+    } finally {
+      setVariantToDelete(null);
     }
   }
 
@@ -742,6 +768,18 @@ export default function ManageGymsScreen() {
                               color={Colors.text}
                             />
                           </IconButton>
+                          <IconButton
+                            accessibilityLabel={`Delete ${variant.label}`}
+                            size={40}
+                            style={styles.mutedIconButton}
+                            onPress={() => setVariantToDelete(variant)}
+                          >
+                            <Ionicons
+                              name="trash-outline"
+                              size={19}
+                              color={Colors.destructive}
+                            />
+                          </IconButton>
                         </>
                       ) : (
                         <>
@@ -772,6 +810,16 @@ export default function ManageGymsScreen() {
 
         {error && <AppText color="destructive">{error}</AppText>}
       </Screen>
+
+      <ConfirmModal
+        visible={variantToDelete !== null}
+        title={`Delete "${variantToDelete?.label ?? ''}"?`}
+        message="Every set logged on this variant will be deleted too. This can't be undone."
+        keepTitle="Keep it"
+        confirmTitle="Delete"
+        onKeep={() => setVariantToDelete(null)}
+        onConfirm={handleDeleteVariant}
+      />
     </>
   );
 }

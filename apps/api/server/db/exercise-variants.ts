@@ -67,3 +67,15 @@ export async function updateExerciseVariantById(
 
   return variant;
 }
+
+// Deletes a variant together with every set logged on it. sets.exercise_variant_id
+// references the variant (no cascade), so the sets must go first. Both deletes run
+// in one transaction: if either fails, neither is applied, so we can never end up
+// with the sets gone but the variant still there (or the other way round).
+export async function deleteExerciseVariantById(id: number): Promise<number> {
+  return db.transaction(async (trx) => {
+    await trx('sets').where('exercise_variant_id', id).delete();
+    const deletedCount: number = await trx('exercise_variants').where('id', id).delete();
+    return deletedCount;
+  });
+}

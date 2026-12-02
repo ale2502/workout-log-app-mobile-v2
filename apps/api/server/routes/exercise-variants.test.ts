@@ -117,3 +117,81 @@ describe('PATCH /exercise-variants/:id', () => {
     expect(res.status).toBe(404);
   });
 });
+
+describe('DELETE /exercise-variants/:id', () => {
+  let workoutId: number;
+
+  beforeEach(async () => {
+    [{ id: workoutId }] = await connection('workouts').insert({ gym_id: gymId }).returning('id');
+  });
+
+  async function createVariant(label: string) {
+    const [{ id }] = await connection('exercise_variants')
+      .insert({ exercise_id: exerciseId, gym_id: gymId, label })
+      .returning('id');
+    return id as number;
+  }
+
+  async function addSets(variantId: number, count: number) {
+    for (let index = 0; index < count; index++) {
+      await connection('sets').insert({
+        workout_id: workoutId,
+        exercise_id: exerciseId,
+        exercise_variant_id: variantId,
+        set_number: index + 1,
+        reps: 8,
+        load: 60,
+        rir: 2,
+      });
+    }
+  }
+
+  const setsOf = (variantId: number) =>
+    connection('sets').where('exercise_variant_id', variantId);
+
+  it('deletes the variant and all of its sets', async () => {
+    const variantId = await createVariant('Flat bench');
+    await addSets(variantId, 3);
+
+    const res = await request(app).delete(`/exercise-variants/${variantId}`);
+
+    expect(res.status).toBe(204);
+    expect(await connection('exercise_variants').where('id', variantId).first()).toBeUndefined();
+    expect(await setsOf(variantId)).toHaveLength(0);
+  });
+
+  it('leaves the sets of other variants untouched', async () => {
+    const deletedId = await createVariant('Flat bench');
+    const keptId = await createVariant('Incline bench');
+    await addSets(deletedId, 2);
+    await addSets(keptId, 3);
+
+    await request(app).delete(`/exercise-variants/${deletedId}`);
+
+    expect(await connection('exercise_variants').where('id', keptId).first()).toBeDefined();
+    expect(await setsOf(keptId)).toHaveLength(3);
+  });
+
+  it('deletes a variant that has no sets', async () => {
+    const variantId = await createVariant('Flat bench');
+
+    const res = await request(app).delete(`/exercise-variants/${variantId}`);
+
+    expect(res.status).toBe(204);
+    expect(await connection('exercise_variants').where('id', variantId).first()).toBeUndefined();
+  });
+
+  it('answers 404 for a variant that does not exist', async () => {
+    const res = await request(app).delete('/exercise-variants/9999');
+
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: 'Variant not found' });
+  });
+
+  it('answers 400 for a non-numeric id', async () => {
+    const res = await request(app).delete('/exercise-variants/abc');
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: 'exercise variant id must be a number' });
+  });
+});

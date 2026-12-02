@@ -33,3 +33,8 @@ export function updateExerciseVariant(id: number, changes: { label: string }) {
     body: changes,
   });
 }
+
+// Also deletes every set logged on this variant, so it can't be undone.
+export function deleteExerciseVariant(id: number) {
+  return request<void>(`/exercise-variants/${id}`, { method: 'DELETE' });
+}

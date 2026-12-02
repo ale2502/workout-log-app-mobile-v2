@@ -2,6 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useState } from 'react';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { DEFAULT_VARIANT_LABEL } from 'workout-log-shared';
 import { Exercise } from '../../../api/server/models/exercise';
 import { SetDisplay } from '../../../api/server/models/set';
 import { AppText } from '@/components/ui/AppText';
@@ -16,6 +17,7 @@ import { Colors, Radius, Spacing, rirLabel } from '@/constants/theme';
 import { useCurrentMesocycle } from '@/hooks/useCurrentMesocycle';
 import { usePreviousSession } from '@/hooks/usePreviousSession';
 import { useSetNotes } from '@/hooks/useSetNotes';
+import { ApiError } from '@/lib/api/client';
 import { getExercises } from '@/lib/api/exercises';
 import {
   createExerciseVariant,
@@ -118,10 +120,28 @@ export default function LogSetScreen() {
 
   const loadExerciseVariants = useCallback(
     async (gymId: number) => {
-      const data: ExerciseVariant[] = await getExerciseVariants({
-        exerciseId: Number(exerciseId),
-        gymId,
-      });
+      const filter = { exerciseId: Number(exerciseId), gymId };
+      let data: ExerciseVariant[] = await getExerciseVariants(filter);
+
+      // An exercise with no variants here gets the default one, so logging a
+      // set never needs a variant to be set up by hand first.
+      if (data.length === 0) {
+        try {
+          data = [
+            await createExerciseVariant({
+              ...filter,
+              label: DEFAULT_VARIANT_LABEL,
+            }),
+          ];
+        } catch (caughtError) {
+          // 409: another request just created it. Load what exists instead.
+          if (!(caughtError instanceof ApiError) || caughtError.status !== 409) {
+            throw caughtError;
+          }
+          data = await getExerciseVariants(filter);
+        }
+      }
+
       setExerciseVariants(data);
       const routeVariant = data.find(
         (variant) => variant.id === initialExerciseVariantId,

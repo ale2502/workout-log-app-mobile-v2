@@ -19,7 +19,7 @@ export function getSets({ workoutId, exerciseId }: SetFilter) {
   );
 }
 
-// The latest earlier session on one machine, or null when it has none.
+// The latest earlier session on one variant, or null when it has none.
 // "Earlier" means a workout created before `workoutId`.
 export function getPreviousSession({
   exerciseVariantId,
@@ -42,7 +42,7 @@ export function updateSet(id: number, set: SetData) {
   return request<SetRecord>(`/sets/${id}`, { method: 'PATCH', body: set });
 }
 
-// The server renumbers the remaining sets of that machine to 1..n.
+// The server renumbers the remaining sets of that variant to 1..n.
 export function deleteSet(id: number) {
   return request<void>(`/sets/${id}`, { method: 'DELETE' });
 }

@@ -64,7 +64,7 @@ export default function LogSetScreen() {
   >(null);
   const [newVariantLabel, setNewVariantLabel] = useState('');
   const [isAddingVariant, setIsAddingVariant] = useState(false);
-  const [isMachineDropdownOpen, setIsMachineDropdownOpen] = useState(false);
+  const [isVariantDropdownOpen, setIsVariantDropdownOpen] = useState(false);
   // isLoading is only for the first load of the screen; isSaving is for save/update/delete.
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -144,7 +144,7 @@ export default function LogSetScreen() {
     }
 
     if (newVariantLabel.trim() === '') {
-      setError('Machine label is required');
+      setError('Variant label is required');
       return;
     }
 
@@ -158,9 +158,9 @@ export default function LogSetScreen() {
       setSelectedExerciseVariantId(variant.id);
       setNewVariantLabel('');
       setIsAddingVariant(false);
-      setIsMachineDropdownOpen(false);
+      setIsVariantDropdownOpen(false);
     } catch {
-      setError('Could not add machine');
+      setError('Could not add variant');
     }
   }
 
@@ -170,7 +170,7 @@ export default function LogSetScreen() {
       setSelectedExerciseVariantId(variantId);
     }
 
-    setIsMachineDropdownOpen(false);
+    setIsVariantDropdownOpen(false);
   }
 
   // Save set function
@@ -179,7 +179,7 @@ export default function LogSetScreen() {
     setIsSaving(true);
 
     if (selectedExerciseVariantId === null) {
-      setError('Choose or add a machine before saving');
+      setError('Choose or add a variant before saving');
       setIsSaving(false);
       return;
     }
@@ -411,7 +411,7 @@ export default function LogSetScreen() {
   const nextSetNumber = setsForSelectedVariant.length + 1;
   const editingSetNumber =
     sets.find((set) => set.id === selectedSetId)?.setNumber ?? null;
-  // Last time on this machine, shown beside today's sets.
+  // Last time on this variant, shown beside today's sets.
   const previousSession = usePreviousSession(
     Number(workoutId),
     selectedExerciseVariantId,
@@ -465,20 +465,20 @@ export default function LogSetScreen() {
 
         <View style={styles.titleBlock}>
           <AppText variant="title">{chosenExercise?.name}</AppText>
-          {/* Tapping the machine name opens the machine picker below. */}
+          {/* Tapping the variant name opens the variant picker below. */}
           <AppText variant="caption" color="mutedText">
             {chosenExercise?.muscleGroup} · {workout?.gymName} ·{' '}
             <AppText
               variant="caption"
               color="accent"
               accessibilityRole="button"
-              accessibilityLabel="Choose machine"
+              accessibilityLabel="Choose variant"
               onPress={() =>
-                setIsMachineDropdownOpen((currentValue) => !currentValue)
+                setIsVariantDropdownOpen((currentValue) => !currentValue)
               }
             >
-              {selectedExerciseVariant?.label ?? 'Choose machine'}{' '}
-              {isMachineDropdownOpen ? '▴' : '▾'}
+              {selectedExerciseVariant?.label ?? 'Choose variant'}{' '}
+              {isVariantDropdownOpen ? '▴' : '▾'}
             </AppText>
           </AppText>
           {activeMesocycle && (
@@ -496,16 +496,16 @@ export default function LogSetScreen() {
           )}
         </View>
 
-        {isMachineDropdownOpen && (
-          <View style={styles.machinePanel}>
+        {isVariantDropdownOpen && (
+          <View style={styles.variantPanel}>
             <AppText
               variant="caption"
               color="mutedText"
-              style={styles.machinePanelRow}
+              style={styles.variantPanelRow}
             >
-              A gym might have different machines for the same exercise and it
+              A gym might have different variants of the same exercise and it
               can change the movement, load feel, and effort, so tracking the
-              exact machine keeps your history accurate.
+              exact variant keeps your history accurate.
             </AppText>
 
             {exerciseVariants.map((variant) => {
@@ -517,9 +517,9 @@ export default function LogSetScreen() {
                   accessibilityRole="button"
                   accessibilityState={{ selected: isSelected }}
                   style={[
-                    styles.machinePanelRow,
-                    styles.machineOption,
-                    isSelected && styles.machineOptionSelected,
+                    styles.variantPanelRow,
+                    styles.variantOption,
+                    isSelected && styles.variantOptionSelected,
                   ]}
                   onPress={() => handleSelectExerciseVariant(variant.id)}
                 >
@@ -528,17 +528,17 @@ export default function LogSetScreen() {
               );
             })}
 
-            <View style={[styles.machinePanelRow, styles.machineOption]}>
+            <View style={[styles.variantPanelRow, styles.variantOption]}>
               {isAddingVariant ? (
-                <View style={styles.addMachine}>
+                <View style={styles.addVariant}>
                   <TextInput
-                    style={styles.machineInput}
-                    placeholder="Machine label"
+                    style={styles.variantInput}
+                    placeholder="Variant label"
                     placeholderTextColor={Colors.placeholder}
                     value={newVariantLabel}
                     onChangeText={setNewVariantLabel}
                   />
-                  <View style={styles.addMachineActions}>
+                  <View style={styles.addVariantActions}>
                     <Pressable onPress={() => setIsAddingVariant(false)}>
                       <AppText color="mutedText">Cancel</AppText>
                     </Pressable>
@@ -549,7 +549,7 @@ export default function LogSetScreen() {
                 </View>
               ) : (
                 <Pressable onPress={() => setIsAddingVariant(true)}>
-                  <AppText color="accent">+ Add machine</AppText>
+                  <AppText color="accent">+ Add variant</AppText>
                 </Pressable>
               )}
             </View>
@@ -651,32 +651,32 @@ const styles = StyleSheet.create({
     gap: 6,
     marginTop: 6,
   },
-  machinePanel: {
+  variantPanel: {
     backgroundColor: Colors.surface,
     borderWidth: 1,
     borderColor: Colors.border,
     borderRadius: Radius.md,
     overflow: 'hidden',
   },
-  machinePanelRow: {
+  variantPanelRow: {
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.md,
   },
-  machineOption: {
+  variantOption: {
     borderTopWidth: 1,
     borderTopColor: Colors.border,
   },
-  machineOptionSelected: {
+  variantOptionSelected: {
     backgroundColor: Colors.surfaceMuted,
   },
-  addMachine: {
+  addVariant: {
     gap: Spacing.sm,
   },
-  addMachineActions: {
+  addVariantActions: {
     flexDirection: 'row',
     gap: Spacing.lg,
   },
-  machineInput: {
+  variantInput: {
     borderWidth: 1,
     borderColor: Colors.border,
     borderRadius: Radius.md,

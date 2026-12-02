@@ -38,7 +38,7 @@ router.post('/', validateBody(NewExerciseVariantSchema), async (req, res) => {
     res.status(201).json(variant);
   } catch (error) {
     if (isUniqueConstraintError(error)) {
-      res.status(409).json({ error: 'Machine label already exists' });
+      res.status(409).json({ error: 'Variant label already exists' });
       return;
     }
 
@@ -60,14 +60,14 @@ router.patch('/:id', validateBody(UpdateExerciseVariantSchema), async (req, res)
     const variant = await db.updateExerciseVariantById(id, label);
 
     if (!variant) {
-      res.status(404).json({ error: 'Machine not found' });
+      res.status(404).json({ error: 'Variant not found' });
       return;
     }
 
     res.json(variant);
   } catch (error) {
     if (isUniqueConstraintError(error)) {
-      res.status(409).json({ error: 'Machine label already exists' });
+      res.status(409).json({ error: 'Variant label already exists' });
       return;
     }
 

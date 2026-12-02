@@ -13,7 +13,7 @@ type SavedSetsTableProps = {
   onPressSet?: (set: SetDisplay) => void;
   onPressNotes?: (set: SetDisplay) => void;
   selectedSetId: number | null;
-  // The latest earlier session on this machine. When it has sets, a LAST column
+  // The latest earlier session on this variant. When it has sets, a LAST column
   // replaces NOTE and the sets you have not reached yet show as dashed rows.
   previousSession?: PreviousSession | null;
 };

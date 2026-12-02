@@ -188,7 +188,7 @@ describe('PATCH /sets/:id', () => {
 });
 
 describe('GET /sets/previous', () => {
-  // Inserts a finished session: one workout with these sets on one machine.
+  // Inserts a finished session: one workout with these sets on one variant.
   async function addSession(
     performedOn: string,
     variantId: number,
@@ -218,7 +218,7 @@ describe('GET /sets/previous', () => {
   const variantId = () => validSet.exerciseVariantId as number;
   const currentWorkoutId = () => validSet.workoutId as number;
 
-  it('returns null when the machine has no earlier session', async () => {
+  it('returns null when the variant has no earlier session', async () => {
     const res = await request(app)
       .get('/sets/previous')
       .query({ exerciseVariantId: variantId(), workoutId: currentWorkoutId() });
@@ -257,7 +257,7 @@ describe('GET /sets/previous', () => {
     ]);
   });
 
-  it('ignores sets on other machines', async () => {
+  it('ignores sets on other variants', async () => {
     const [{ id: otherVariant }] = await connection('exercise_variants')
       .insert({
         exercise_id: validSet.exerciseId,

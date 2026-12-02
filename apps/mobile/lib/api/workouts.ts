@@ -15,7 +15,7 @@ export function getWorkout(id: number) {
   return request<Workout>(`/workouts/${id}`);
 }
 
-// Every set in the workout, ordered by exercise, machine, then set number.
+// Every set in the workout, ordered by exercise, variant, then set number.
 export function getWorkoutSets(id: number) {
   return request<SetDisplay[]>(`/workouts/${id}/sets`);
 }
@@ -25,7 +25,7 @@ export function deleteWorkout(id: number) {
   return request<void>(`/workouts/${id}`, { method: 'DELETE' });
 }
 
-// "Delete exercise" on the workout screen: one machine's sets in this workout.
+// "Delete exercise" on the workout screen: one variant's sets in this workout.
 export function deleteExerciseVariantSets(
   workoutId: number,
   exerciseVariantId: number,

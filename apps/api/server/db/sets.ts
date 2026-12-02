@@ -157,10 +157,10 @@ export async function deleteSetsByWorkoutAndVariant(
   return deletedCount;
 }
 
-// The most recent session before `beforeWorkoutId` that has sets on this machine.
+// The most recent session before `beforeWorkoutId` that has sets on this variant.
 // "Before" means a lower workout id (workouts are numbered in creation order), so
 // opening an old workout shows the session that preceded it, not the latest overall.
-// Returns null when the machine has no earlier session.
+// Returns null when the variant has no earlier session.
 export async function getPreviousSession(
   exerciseVariantId: number,
   beforeWorkoutId: number,

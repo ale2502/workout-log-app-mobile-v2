@@ -18,7 +18,7 @@ export default function SettingsScreen() {
         onPress={() => router.push('/settings/manage-gyms')}
       >
         <AppText variant="body" style={styles.rowLabel}>
-          Manage gyms and machines
+          Manage gyms and variants
         </AppText>
         <Ionicons
           name="chevron-forward"

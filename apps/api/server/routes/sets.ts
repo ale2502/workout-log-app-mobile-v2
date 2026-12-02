@@ -35,7 +35,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-// The latest earlier session on one machine, for the "last time" column.
+// The latest earlier session on one variant, for the "last time" column.
 // Always 200: "no earlier session" is a normal state, so the body is null.
 router.get('/previous', async (req, res) => {
   try {

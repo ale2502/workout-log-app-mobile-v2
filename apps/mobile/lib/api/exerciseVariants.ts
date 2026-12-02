@@ -9,7 +9,7 @@ type ExerciseVariantFilter = {
   gymId: number;
 };
 
-// The machines for one exercise at one gym.
+// The variants for one exercise at one gym.
 export function getExerciseVariants({
   exerciseId,
   gymId,
@@ -26,7 +26,7 @@ export function createExerciseVariant(variant: ExerciseVariantData) {
   });
 }
 
-// Only the label can change: the exercise and gym are what the machine *is*.
+// Only the label can change: the exercise and gym are what the variant *is*.
 export function updateExerciseVariant(id: number, changes: { label: string }) {
   return request<ExerciseVariant>(`/exercise-variants/${id}`, {
     method: 'PATCH',

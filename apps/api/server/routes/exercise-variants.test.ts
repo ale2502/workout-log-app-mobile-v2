@@ -52,7 +52,7 @@ beforeEach(async () => {
 });
 
 describe('POST /exercise-variants', () => {
-  it('creates a machine', async () => {
+  it('creates a variant', async () => {
     const res = await request(app)
       .post('/exercise-variants')
       .send({ exerciseId, gymId, label: ' Flat bench ' });
@@ -95,7 +95,7 @@ describe('PATCH /exercise-variants/:id', () => {
     return res.body as { id: number };
   }
 
-  it('relabels a machine', async () => {
+  it('relabels a variant', async () => {
     const { id } = await createVariant();
     const res = await request(app).patch(`/exercise-variants/${id}`).send({ label: 'New label' });
 
@@ -111,7 +111,7 @@ describe('PATCH /exercise-variants/:id', () => {
     expect((await connection('exercise_variants').where('id', id).first()).label).toBe('Old label');
   });
 
-  it('answers 404 for a machine that does not exist', async () => {
+  it('answers 404 for a variant that does not exist', async () => {
     const res = await request(app).patch('/exercise-variants/9999').send({ label: 'New' });
 
     expect(res.status).toBe(404);

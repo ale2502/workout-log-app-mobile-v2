@@ -72,7 +72,7 @@ export default function ManageGymsScreen() {
   const [isSavingGymName, setIsSavingGymName] = useState(false);
   const [newGymName, setNewGymName] = useState('');
   const [isAddingGym, setIsAddingGym] = useState(false);
-  const [machineLabel, setMachineLabel] = useState('');
+  const [variantLabel, setVariantLabel] = useState('');
   const [selectedManageExerciseId, setSelectedManageExerciseId] = useState<
     number | null
   >(null);
@@ -85,7 +85,7 @@ export default function ManageGymsScreen() {
     useState(false);
   const [isDefaultGymTooltipVisible, setIsDefaultGymTooltipVisible] =
     useState(false);
-  const [isMachineTooltipVisible, setIsMachineTooltipVisible] = useState(false);
+  const [isVariantTooltipVisible, setIsVariantTooltipVisible] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const selectedGym = gyms.find((gym) => gym.id === selectedGymId);
@@ -93,7 +93,7 @@ export default function ManageGymsScreen() {
     (exercise) => exercise.id === selectedExerciseId,
   );
   const editingGymName = gymNameDraft ?? selectedGym?.name ?? '';
-  // The picked exercise only counts while the current gym has machines for it
+  // The picked exercise only counts while the current gym has variants for it
   // (switching gyms can remove it), so derive it instead of resetting it later.
   const manageExerciseId =
     selectedManageExerciseId !== null &&
@@ -141,7 +141,7 @@ export default function ManageGymsScreen() {
           await storeDefaultGymId(nextGym.id);
         }
       } catch {
-        setError('Could not load gyms and machines');
+        setError('Could not load gyms and variants');
       } finally {
         setIsLoading(false);
       }
@@ -160,7 +160,7 @@ export default function ManageGymsScreen() {
         const data = await getGymExerciseVariants(gymId);
         setVariants(sortVariants(data));
       } catch {
-        setError('Could not load machines');
+        setError('Could not load variants');
       }
     }
 
@@ -239,7 +239,7 @@ export default function ManageGymsScreen() {
     }
   }
 
-  async function handleAddMachine() {
+  async function handleAddVariant() {
     if (selectedGymId === null) {
       setError('Select a gym first');
       return;
@@ -250,8 +250,8 @@ export default function ManageGymsScreen() {
       return;
     }
 
-    if (machineLabel.trim() === '') {
-      setError('Machine label is required');
+    if (variantLabel.trim() === '') {
+      setError('Variant label is required');
       return;
     }
 
@@ -259,14 +259,14 @@ export default function ManageGymsScreen() {
       const createdVariant = await createExerciseVariant({
         exerciseId: selectedExerciseId,
         gymId: selectedGymId,
-        label: machineLabel,
+        label: variantLabel,
       });
       const exercise = exercises.find(
         (currentExercise) => currentExercise.id === createdVariant.exerciseId,
       );
 
       if (exercise === undefined) {
-        throw new Error('Could not find exercise for machine');
+        throw new Error('Could not find exercise for variant');
       }
 
       setVariants((currentVariants) =>
@@ -278,10 +278,10 @@ export default function ManageGymsScreen() {
           },
         ]),
       );
-      setMachineLabel('');
+      setVariantLabel('');
       setError(null);
     } catch (caughtError) {
-      setError(getRequestErrorMessage(caughtError, 'Could not add machine'));
+      setError(getRequestErrorMessage(caughtError, 'Could not add variant'));
     }
   }
 
@@ -302,7 +302,7 @@ export default function ManageGymsScreen() {
     }
 
     if (editingVariantLabel.trim() === '') {
-      setError('Machine label is required');
+      setError('Variant label is required');
       return;
     }
 
@@ -323,7 +323,7 @@ export default function ManageGymsScreen() {
       setError(null);
     } catch (caughtError) {
       setError(
-        getRequestErrorMessage(caughtError, 'Could not update machine'),
+        getRequestErrorMessage(caughtError, 'Could not update variant'),
       );
     }
   }
@@ -352,7 +352,7 @@ export default function ManageGymsScreen() {
       <Screen scroll contentStyle={styles.content}>
         {backButton}
 
-        <AppText variant="title">Gyms & machines</AppText>
+        <AppText variant="title">Gyms & variants</AppText>
 
         <Card style={styles.card}>
           <View
@@ -505,11 +505,11 @@ export default function ManageGymsScreen() {
         <Card style={styles.card}>
           <View style={styles.gymControlGroup}>
             <View style={styles.sectionTitleRow}>
-              <AppText variant="body">Add machine</AppText>
+              <AppText variant="body">Add variant</AppText>
               <Pressable
                 style={styles.helpButton}
                 onPress={() =>
-                  setIsMachineTooltipVisible((currentValue) => !currentValue)
+                  setIsVariantTooltipVisible((currentValue) => !currentValue)
                 }
               >
                 <AppText
@@ -522,7 +522,7 @@ export default function ManageGymsScreen() {
               </Pressable>
             </View>
 
-            {isMachineTooltipVisible && (
+            {isVariantTooltipVisible && (
               <View style={styles.helpBubble}>
                 <AppText
                   variant="caption"
@@ -531,7 +531,7 @@ export default function ManageGymsScreen() {
                 >
                   Add a gym-specific version of the selected exercise, such as
                   Pulldown 1 or Pulldown 2 when this gym has more than one
-                  machine.
+                  variant.
                 </AppText>
               </View>
             )}
@@ -598,16 +598,16 @@ export default function ManageGymsScreen() {
           <View style={styles.inlineForm}>
             <TextInput
               style={[styles.field, styles.input, styles.inlineInput]}
-              placeholder="Machine label"
+              placeholder="Variant label"
               placeholderTextColor={Colors.placeholder}
-              value={machineLabel}
-              onChangeText={setMachineLabel}
+              value={variantLabel}
+              onChangeText={setVariantLabel}
             />
             <IconButton
-              accessibilityLabel="Add machine"
+              accessibilityLabel="Add variant"
               size={48}
               style={styles.accentIconButton}
-              onPress={handleAddMachine}
+              onPress={handleAddVariant}
             >
               <Ionicons name="add" size={24} color={Colors.onAccent} />
             </IconButton>
@@ -616,7 +616,7 @@ export default function ManageGymsScreen() {
 
         <Card style={styles.card}>
           <View style={styles.gymControlGroup}>
-            <AppText variant="body">Manage machines</AppText>
+            <AppText variant="body">Manage variants</AppText>
             <AppText variant="caption" color="mutedText">
               {selectedGym?.name ?? 'No gym selected'}
             </AppText>
@@ -690,21 +690,21 @@ export default function ManageGymsScreen() {
           </View>
 
           {variants.length === 0 ? (
-            <AppText color="mutedText">No machines found.</AppText>
+            <AppText color="mutedText">No variants found.</AppText>
           ) : manageExerciseId === null ? null : (
-            Object.entries(groupedVariants).map(([exerciseName, machines]) => (
+            Object.entries(groupedVariants).map(([exerciseName, exerciseVariants]) => (
               <View key={exerciseName} style={styles.exerciseSection}>
                 <AppText variant="cell">{exerciseName}</AppText>
 
-                {machines.map((machine) => {
-                  const isEditing = machine.id === editingVariantId;
+                {exerciseVariants.map((variant) => {
+                  const isEditing = variant.id === editingVariantId;
 
                   return (
                     <View
-                      key={machine.id}
+                      key={variant.id}
                       style={[
-                        styles.machineRow,
-                        isEditing && styles.machineRowEditing,
+                        styles.variantRow,
+                        isEditing && styles.variantRowEditing,
                       ]}
                     >
                       {isEditing ? (
@@ -719,7 +719,7 @@ export default function ManageGymsScreen() {
                             onChangeText={setEditingVariantLabel}
                           />
                           <IconButton
-                            accessibilityLabel="Save machine label"
+                            accessibilityLabel="Save variant label"
                             size={40}
                             style={styles.accentIconButton}
                             onPress={handleSaveVariant}
@@ -745,14 +745,14 @@ export default function ManageGymsScreen() {
                         </>
                       ) : (
                         <>
-                          <AppText variant="body" style={styles.machineLabel}>
-                            {machine.label}
+                          <AppText variant="body" style={styles.variantLabel}>
+                            {variant.label}
                           </AppText>
                           <IconButton
-                            accessibilityLabel={`Edit ${machine.label}`}
+                            accessibilityLabel={`Edit ${variant.label}`}
                             size={40}
                             style={styles.mutedIconButton}
-                            onPress={() => handleStartEditVariant(machine)}
+                            onPress={() => handleStartEditVariant(variant)}
                           >
                             <Ionicons
                               name="create-outline"
@@ -918,8 +918,8 @@ const styles = StyleSheet.create({
   exerciseSection: {
     gap: Spacing.sm,
   },
-  // Machine rows follow the list-row style; they sit on a surface card, so they use the background color.
-  machineRow: {
+  // Variant rows follow the list-row style; they sit on a surface card, so they use the background color.
+  variantRow: {
     minHeight: 56,
     backgroundColor: Colors.background,
     borderWidth: 1,
@@ -930,10 +930,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.sm,
   },
-  machineRowEditing: {
+  variantRowEditing: {
     borderColor: Colors.accent,
   },
-  machineLabel: {
+  variantLabel: {
     flex: 1,
   },
 });
